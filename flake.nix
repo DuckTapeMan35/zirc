@@ -16,6 +16,7 @@
           esp-dev.packages.${system}.esp-idf-xtensa
           pkgs.zig_0_17
           pkgs.zls_0_17
+          pkgs.imagemagick
         ];
       };
     };

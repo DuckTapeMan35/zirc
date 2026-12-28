@@ -2,6 +2,8 @@
 
 An IRC client for the M5Stack Cardputer, written in Zig with a little C.
 
+![zirc on the Cardputer's screen](screenshots.png)
+
 - Connects over TLS, and reconnects by itself
 - Shows [norg](https://github.com/nvim-neorg/norg-specs) markup, and code
   blocks with syntax highlighting
