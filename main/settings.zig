@@ -3,6 +3,7 @@ const chat = @import("chat.zig");
 
 extern fn hw_setting_load(key: [*:0]const u8, out: [*]u8, size: usize) bool;
 extern fn hw_setting_save(key: [*:0]const u8, value: [*:0]const u8) bool;
+extern fn hw_random() u32;
 
 /// Text with a limit on how long it can be.
 pub fn Text(comptime max: usize) type {
@@ -42,7 +43,7 @@ pub const Server = struct {
     trusted: ?Fingerprint = null,
 };
 
-var nick_text: Text(max_nick) = .from("duck");
+var nick_text: Text(max_nick) = .{};
 
 var list: [16]Server = undefined;
 var count: usize = 0;
@@ -59,7 +60,15 @@ var saved: [list.len * max_line + 1]u8 = undefined;
 /// Call after the Wi-Fi has started, which opens the saved settings.
 pub fn init() void {
     var buffer: [@max(max_nick, max_name) + 1]u8 = undefined;
-    if (load("nick", &buffer)) |text| nick_text = .from(text);
+    if (load("nick", &buffer)) |text| {
+        nick_text = .from(text);
+    } else {
+        // Two people can't have the same nick, so everyone starts with their own.
+        const new = std.fmt.bufPrint(&buffer, "zirc{d}", .{1000 + hw_random() % 9000}) catch unreachable;
+        nick_text = .from(new);
+        save("nick", nick());
+        chat.info("You're {s}. To change it: /nick name", .{nick()});
+    }
 
     var lines = std.mem.splitScalar(u8, load("servers", &saved) orelse
         \\Libera irc.libera.chat 6697 tls

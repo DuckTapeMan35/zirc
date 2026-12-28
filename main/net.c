@@ -1,5 +1,6 @@
 #include "esp_event.h"
 #include "esp_netif.h"
+#include "esp_random.h"
 #include "esp_wifi.h"
 #include "nvs.h"
 #include "nvs_flash.h"
@@ -146,3 +147,5 @@ bool hw_setting_save(const char *key, const char *value) {
   nvs_close(settings);
   return ok;
 }
+
+uint32_t hw_random(void) { return esp_random(); }

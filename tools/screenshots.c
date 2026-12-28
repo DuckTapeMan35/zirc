@@ -144,6 +144,7 @@ int hw_wifi_scan(hw_network *out, int max) {
 
 bool hw_setting_load(const char *key, char *out, size_t size) {
   static const char *settings[][2] = {
+      {"nick", "duck"},
       {"wifi_name", "home"},
       {"server", "Libera"},
       {"servers", "Libera irc.libera.chat 6697 tls #zirc"},
@@ -154,6 +155,7 @@ bool hw_setting_load(const char *key, char *out, size_t size) {
   }
   return false;
 }
+uint32_t hw_random(void) { return 4; }
 bool hw_setting_save(const char *key, const char *value) { return true; }
 
 // The IRC server
