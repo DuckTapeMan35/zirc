@@ -6,7 +6,8 @@ const code = @import("code.zig");
 const max_text = 450; // about as much as fits in one IRC message
 const max_nick = 32;
 const top = 1;
-const bottom = screen.rows - 1;
+/// The row below the last message.
+pub var bottom: usize = screen.rows - 1;
 
 /// Info is from zirc itself.
 const Kind = enum { text, code_start, code, code_end, info };
@@ -95,29 +96,6 @@ pub fn open_block(nick: []const u8) ?Block {
         };
     }
     return null;
-}
-
-/// Calls `send` with every line of the code block this person just finished.
-pub fn finished_block(nick: []const u8, send: *const fn ([]const u8) bool) void {
-    var back: usize = 1;
-    while (get(back)) |message| : (back += 1) {
-        if (message.kind == .code_start and std.mem.eql(u8, message.nick(), nick)) break;
-    } else return info("That's too much code to send at once.", .{});
-
-    // Stopping halfway adds a message, so look at them by their place in all.
-    const end = total;
-    for (end - back..end) |index| {
-        const message = &messages[index % messages.len];
-        if (std.mem.eql(u8, message.nick(), nick) and !send(message.text())) return;
-    }
-}
-
-/// Removes the last line of your open code block, so you can edit it again.
-pub fn take_back(nick: []const u8) ?[]const u8 {
-    const message = get(1) orelse return null;
-    if (open_block(nick) == null or !std.mem.eql(u8, message.nick(), nick)) return null;
-    total -= 1;
-    return message.text();
 }
 
 fn language_name(message: *const Message) []const u8 {

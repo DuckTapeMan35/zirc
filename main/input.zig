@@ -1,6 +1,4 @@
 const std = @import("std");
-const chat = @import("chat.zig");
-const code = @import("code.zig");
 const keyboard = @import("keyboard.zig");
 const norg = @import("norg.zig");
 const screen = @import("screen.zig");
@@ -12,7 +10,7 @@ var cursor: usize = 0;
 
 const indent = 2; // the screen is narrow
 
-var cell_buffer: [buffer.len + 1]screen.Cell = undefined;
+pub var cell_buffer: [buffer.len + 1]screen.Cell = undefined;
 
 /// Handles a key. Returns the text when Enter sends it, good until the next key.
 pub fn handle(key: keyboard.Key) ?[]const u8 {
@@ -49,23 +47,11 @@ pub fn handle(key: keyboard.Key) ?[]const u8 {
     return null;
 }
 
-pub fn is_empty() bool {
-    return len == 0;
-}
-
 /// Replaces what's typed.
 pub fn set(text: []const u8) void {
     len = @min(text.len, buffer.len);
     cursor = len;
     std.mem.copyForwards(u8, buffer[0..len], text[0..len]);
-}
-
-/// Starts a new line of code as far in as the last one, or further after `{`.
-pub fn indent_like(last: []const u8) void {
-    const spaces = std.mem.indexOfNone(u8, last, " ") orelse last.len;
-    const opens = last.len > 0 and std.mem.indexOfScalar(u8, "{([:", last[last.len - 1]) != null;
-    const total = spaces + if (opens) @as(usize, indent) else 0;
-    for (0..total) |_| insert(' ');
 }
 
 fn insert(char: u8) void {
@@ -76,14 +62,10 @@ fn insert(char: u8) void {
     len += 1;
 }
 
-pub fn draw(nick: []const u8) void {
+pub fn draw() void {
     var cells: screen.Cells = .{ .buffer = &cell_buffer };
     const text = buffer[0..len];
-    if (chat.open_block(nick)) |block| {
-        _ = code.line(&cells, text, block.language, block.state);
-    } else {
-        norg.line(&cells, text, .{ .background = .bar }, .show);
-    }
+    norg.line(&cells, text, .{ .background = .bar }, .show);
     cells.put(' ', .{ .background = .bar });
 
     const under = &cell_buffer[cursor].style;

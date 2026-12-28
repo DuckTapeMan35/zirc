@@ -172,6 +172,18 @@ pub fn change_nick(new: []const u8) void {
     if (state == .online) _ = send_now("NICK {s}", .{new});
 }
 
+/// Whether there's room to send this many lines and bytes. Says why if not.
+pub fn can_say(lines: usize, bytes: usize) bool {
+    if (!joined) {
+        chat.info("You're not in a channel. To join one: /join #channel", .{});
+        return false;
+    }
+    const around = "PRIVMSG  : \r\n".len + channel().len;
+    if (queue_len + bytes + lines * around <= queue.len) return true;
+    chat.info("Still sending, try again in a moment.", .{});
+    return false;
+}
+
 /// Sends to the channel. Returns false if there isn't one.
 pub fn say(text: []const u8) bool {
     if (!joined) {
