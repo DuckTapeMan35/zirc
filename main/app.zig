@@ -19,6 +19,7 @@ export fn zig_main() void {
 
     wifi.init();
     settings.init();
+    if (settings.picked) irc.connect();
     draw_bar();
     chat.refresh();
     draw_input();
