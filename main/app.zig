@@ -9,6 +9,8 @@ const popup = @import("popup.zig");
 const settings = @import("settings.zig");
 const irc = @import("irc.zig");
 const editor = @import("editor.zig");
+const battery = @import("battery.zig");
+const icons = @import("icons.zig");
 
 extern fn printf(format: [*:0]const u8, ...) c_int;
 extern fn hw_delay_ms(ms: u32) void;
@@ -31,6 +33,7 @@ export fn zig_main() void {
             chat.refresh();
             draw_input();
         }
+        if (battery.update()) draw_bar();
         const key = keyboard.poll() orelse continue;
         if (popup.is_open) {
             popup.on_key(key);
@@ -56,14 +59,19 @@ fn draw_bar() void {
     bar.put(' ', .{ .background = .bar });
     bar.write(irc.channel(), .{ .color = .blue, .background = .bar });
 
-    const status = "wifi ";
-    bar.len = @min(bar.len, screen.cols - status.len - 1); // cut a long channel short
-    while (bar.len < screen.cols - status.len) bar.put(' ', .{ .background = .bar });
-    bar.write(status, .{ .background = .bar, .color = switch (wifi.state) {
+    var end_buffer: [16]screen.Cell = undefined;
+    var end: screen.Cells = .{ .buffer = &end_buffer };
+    battery.write(&end);
+    end.write(icons.wifi, .{ .background = .bar, .color = switch (wifi.state) {
         .connected => .green,
         .connecting => .orange,
         else => .dim,
     } });
+    end.put(' ', .{ .background = .bar });
+
+    bar.len = @min(bar.len, screen.cols - end.len - 1); // cut a long channel short
+    while (bar.len < screen.cols - end.len) bar.put(' ', .{ .background = .bar });
+    for (end.items()) |cell| bar.put(cell.char, cell.style);
     screen.draw(0, bar.items(), .bar);
 }
 

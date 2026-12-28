@@ -1,5 +1,6 @@
 const std = @import("std");
 const popup = @import("popup.zig");
+const icons = @import("icons.zig");
 
 extern fn hw_lcd_init() void;
 extern fn hw_lcd_draw(x: c_int, y: c_int, w: c_int, h: c_int, pixels: [*]const u16) void;
@@ -135,6 +136,7 @@ fn glyph_index(char: u21) ?usize {
 }
 
 fn glyph(char: u21) *const Glyph {
+    if (char >= icons.first_char and char <= icons.last_char) return &icons.glyphs[char - icons.first_char];
     return &font[glyph_index(char) orelse glyph_index('?').?];
 }
 

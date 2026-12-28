@@ -110,6 +110,11 @@ uint64_t hw_keys(void) {
 void hw_delay_ms(uint32_t ms) { now += ms; }
 uint64_t hw_time_ms(void) { return now; }
 
+// Battery
+
+int hw_battery_mv(void) { return 3990; }
+bool hw_usb_connected(void) { return false; }
+
 // Wi-Fi and settings
 
 static bool wifi_on;

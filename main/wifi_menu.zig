@@ -4,6 +4,7 @@ const keyboard = @import("keyboard.zig");
 const popup = @import("popup.zig");
 const screen = @import("screen.zig");
 const wifi = @import("wifi.zig");
+const icons = @import("icons.zig");
 
 var buffer: [20]wifi.Network = undefined;
 var networks: []const wifi.Network = &.{};
@@ -114,17 +115,17 @@ fn draw_list() void {
         const line = popup.add_line(background);
 
         var end_buffer: [16]u8 = undefined;
-        const end = std.fmt.bufPrint(&end_buffer, " {s}{d}", .{
-            if (network.locked) "" else "open ", network.signal,
-        }) catch unreachable;
+        const end = std.fmt.bufPrint(&end_buffer, " {d} ", .{network.signal}) catch unreachable;
 
         line.write(network.text(), .{
             .color = if (wifi.is_connected_to(network.text())) .green else .text,
             .background = background,
         });
-        line.len = @min(line.len, popup.cols - end.len);
-        while (line.len < popup.cols - end.len) line.put(' ', .{ .background = background });
+        const room = popup.cols - end.len - 1;
+        line.len = @min(line.len, room);
+        while (line.len < room) line.put(' ', .{ .background = background });
         line.write(end, .{ .color = .dim, .background = background });
+        line.write(if (network.locked) icons.lock else " ", .{ .color = .orange, .background = background });
     }
 }
 

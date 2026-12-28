@@ -1,4 +1,4 @@
-idf_component_register(SRCS "main.c" "net.c" "irc.c")
+idf_component_register(SRCS "main.c" "net.c" "irc.c" "battery.c")
 
 # Zig turns app.zig into C, and ESP-IDF's own compiler builds that C. The
 # target says ARM only because its memory layout matches the ESP32-S3's; the
